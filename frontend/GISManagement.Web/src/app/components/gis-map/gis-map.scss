@@ -1,0 +1,379 @@
+
+/* Main map layout */
+.map-wrapper {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 320px;
+  grid-template-areas: "asset-list map asset-details";
+  height: calc(100vh - 64px);
+  min-height: 600px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #f5f6f8;
+}
+
+/* Left Asset List Panel */
+.asset-list-panel {
+  grid-area: asset-list;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-right: 1px solid #dcdfe4;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.asset-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.asset-list-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.asset-list-header span {
+  background: #e8f0fe;
+  color: #1a73e8;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.asset-list-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.asset-list-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.asset-list-item:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.asset-list-item.selected {
+  background: #e8f0fe;
+  border-color: #4285f4;
+}
+
+.asset-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.asset-type {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.list-message {
+  padding: 16px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.list-message.error {
+  color: #dc2626;
+}
+
+/* ArcGIS Map */
+arcgis-map {
+  grid-area: map;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+/* Asset Loading Status */
+.asset-status {
+  position: absolute;
+  bottom: 16px;
+  left: 286px;
+  z-index: 3;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font-size: 13px;
+}
+
+.asset-status p {
+  margin: 0;
+}
+
+.asset-status .error {
+  color: #dc2626;
+}
+
+/* Right Asset Details Panel */
+.asset-details-panel {
+  grid-area: asset-details;
+  background: #ffffff;
+  border-left: 1px solid #dcdfe4;
+  overflow-y: auto;
+  z-index: 2;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.panel-header h2,
+.empty-selection h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.close-button {
+  border: none;
+  background: transparent;
+  font-size: 26px;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+.close-button:hover {
+  color: #dc2626;
+}
+
+.asset-details {
+  padding: 16px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-item label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.detail-item span {
+  font-size: 14px;
+  color: #1f2937;
+  overflow-wrap: anywhere;
+}
+
+.asset-status-value {
+  display: inline-block;
+  color: #15803d !important;
+  font-weight: 600;
+}
+
+.empty-selection {
+  padding: 20px 16px;
+}
+
+.empty-selection p {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+/* Responsive Layout */
+@media (max-width: 1100px) {
+  .map-wrapper {
+    grid-template-columns: 230px minmax(0, 1fr);
+    grid-template-areas:
+      "asset-list map"
+      "asset-details map";
+  }
+
+  .asset-details-panel {
+    border-top: 1px solid #dcdfe4;
+  }
+
+  .asset-status {
+    left: 246px;
+  }
+}
+
+@media (max-width: 700px) {
+  .map-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .asset-list-panel {
+    height: 220px;
+    flex-shrink: 0;
+  }
+
+  arcgis-map {
+    height: 500px;
+    flex-shrink: 0;
+  }
+
+  .asset-details-panel {
+    min-height: 200px;
+  }
+
+  .asset-status {
+    position: static;
+    margin: 10px;
+  }
+
+.create-asset-button {
+  width: calc(100% - 24px);
+  margin: 12px;
+  padding: 11px;
+  border: none;
+  border-radius: 5px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-asset-button:hover {
+  background: #1d4ed8;
+}
+
+.create-asset-panel {
+  position: absolute;
+  top: 20px;
+  right: 340px;
+  z-index: 10;
+  width: 310px;
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  padding: 18px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.location-button {
+  padding: 10px;
+  border: 1px solid #2563eb;
+  border-radius: 5px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+.selected-coordinates,
+.location-help {
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.save-button,
+.cancel-button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.save-button {
+  background: #16a34a;
+  color: white;
+}
+
+.cancel-button {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.save-button:disabled,
+.cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.location-selection-banner {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 12px 16px;
+  background: #1d4ed8;
+  color: white;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.location-selection-banner button {
+  margin-left: 12px;
+  border: none;
+  background: white;
+  color: #1d4ed8;
+  padding: 5px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+}

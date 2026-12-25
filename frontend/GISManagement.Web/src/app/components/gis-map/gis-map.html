@@ -1,0 +1,299 @@
+
+<div class="map-wrapper">
+
+  <!-- Asset List Panel -->
+  <div class="asset-list-panel">
+
+    <div class="asset-list-header">
+      <h2>GIS Assets</h2>
+      <span>{{ assets.length }}</span>
+    </div>
+
+    <button
+      type="button"
+      class="create-asset-button"
+      (click)="openCreateForm()">
+      + Create Asset
+    </button>
+
+    <div class="asset-list-content">
+
+      @if (isLoading) {
+        <p class="list-message">Loading assets...</p>
+      }
+      @else if (errorMessage) {
+        <p class="list-message error">{{ errorMessage }}</p>
+      }
+      @else if (assets.length === 0) {
+        <p class="list-message">No assets found.</p>
+      }
+      @else {
+        @for (asset of assets; track asset.id) {
+          <button
+            type="button"
+            class="asset-list-item"
+            [class.selected]="selectedAsset?.id === asset.id"
+            (click)="selectAsset(asset.id)">
+
+            <span class="asset-name">{{ asset.assetName }}</span>
+            <span class="asset-type">{{ asset.assetType }}</span>
+
+          </button>
+        }
+      }
+
+    </div>
+  </div>
+
+  <!-- ArcGIS Map -->
+  <arcgis-map
+    #mapElement
+    basemap="streets-vector"
+    center="-98.5795, 39.8283"
+    zoom="4">
+
+    <arcgis-zoom slot="top-left"></arcgis-zoom>
+
+  </arcgis-map>
+
+  <!-- Location Selection Instructions -->
+  @if (isSelectingLocation) {
+    <div class="location-selection-banner">
+      Click anywhere on the map to select the asset location.
+      <button
+        type="button"
+        (click)="isSelectingLocation = false">
+        Cancel
+      </button>
+    </div>
+  }
+
+  <!-- Asset Loading Status -->
+  <div class="asset-status">
+
+    @if (isLoading) {
+      <p>Loading GIS assets...</p>
+    }
+    @else if (errorMessage) {
+      <p class="error">{{ errorMessage }}</p>
+    }
+    @else {
+      <p>GIS assets loaded: <strong>{{ assetCount }}</strong></p>
+    }
+
+  </div>
+
+  <!-- Create Asset Form -->
+  @if (isCreateFormVisible) {
+
+    <div class="create-asset-panel">
+
+      <div class="panel-header">
+        <h2>Create GIS Asset</h2>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="cancelCreateAsset()">
+          &times;
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveAsset()">
+
+        <div class="form-group">
+          <label for="assetName">Asset Name *</label>
+
+          <input
+            id="assetName"
+            type="text"
+            name="assetName"
+            [(ngModel)]="newAsset.assetName"
+            maxlength="150"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="assetType">Asset Type *</label>
+
+          <input
+            id="assetType"
+            type="text"
+            name="assetType"
+            [(ngModel)]="newAsset.assetType"
+            maxlength="100"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+
+          <textarea
+            id="description"
+            name="description"
+            [(ngModel)]="newAsset.description"
+            maxlength="500"
+            rows="3">
+          </textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="status">Status</label>
+
+          <select
+            id="status"
+            name="status"
+            [(ngModel)]="newAsset.status">
+
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Under Maintenance">Under Maintenance</option>
+
+          </select>
+        </div>
+
+        <!-- Location Selection -->
+        <div class="form-group">
+
+          <label>Geographic Location *</label>
+
+          <button
+            type="button"
+            class="location-button"
+            (click)="startLocationSelection()">
+
+            {{ selectedLocation
+              ? 'Change Location on Map'
+              : 'Select Location on Map' }}
+
+          </button>
+
+          @if (selectedLocation?.type === 'Point') {
+
+            <p class="selected-coordinates">
+              Longitude:
+              {{ selectedLocation.coordinates[0] }}
+
+              <br>
+
+              Latitude:
+              {{ selectedLocation.coordinates[1] }}
+            </p>
+
+          }
+          @else {
+            <p class="location-help">
+              Select a point on the map.
+            </p>
+          }
+
+        </div>
+
+        @if (createErrorMessage) {
+          <p class="error">{{ createErrorMessage }}</p>
+        }
+
+        <div class="form-actions">
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="isSaving">
+
+            {{ isSaving ? 'Saving...' : 'Save Asset' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="cancelCreateAsset()"
+            [disabled]="isSaving">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  }
+
+  <!-- Selected Asset Details Panel -->
+  <div class="asset-details-panel">
+
+    @if (selectedAsset) {
+
+      <div class="panel-header">
+        <h2>Asset Details</h2>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="selectedAsset = null">
+          &times;
+        </button>
+      </div>
+
+      <div class="asset-details">
+
+        <div class="detail-item">
+          <label>Asset ID</label>
+          <span>{{ selectedAsset.id }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Asset Name</label>
+          <span>{{ selectedAsset.assetName }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Asset Type</label>
+          <span>{{ selectedAsset.assetType }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Description</label>
+          <span>{{ selectedAsset.description || 'Not provided' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Status</label>
+          <span class="asset-status-value">
+            {{ selectedAsset.status }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <label>Created Date</label>
+          <span>
+            {{ selectedAsset.createdDate | date:'medium' }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <label>Modified Date</label>
+          <span>
+            {{ selectedAsset.modifiedDate
+              ? (selectedAsset.modifiedDate | date:'medium')
+              : 'Not modified' }}
+          </span>
+        </div>
+
+      </div>
+
+    }
+    @else {
+
+      <div class="empty-selection">
+        <h2>Asset Details</h2>
+        <p>Select an asset on the map to view its information.</p>
+      </div>
+
+    }
+
+  </div>
+
+</div>

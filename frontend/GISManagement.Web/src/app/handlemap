@@ -1,0 +1,27 @@
+<--
+private async handleMapClick(
+  event: { x: number; y: number }
+): Promise<void> {
+
+  const mapView = this.mapElement.nativeElement.view;
+
+  const response = await mapView.hitTest(event);
+
+  const result = response.results.find(
+    (item) =>
+      item.type === 'graphic' &&
+      item.graphic.layer === this.graphicsLayer
+  );
+
+  if (result && result.type === 'graphic') {
+
+    const assetId = result.graphic.attributes['id'];
+
+    if (typeof assetId === 'number') {
+
+      this.selectedAsset = null;
+
+      this.selectAsset(assetId);
+    }
+  }
+} -->

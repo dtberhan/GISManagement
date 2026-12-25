@@ -1,0 +1,41 @@
+
+:host {
+  display: block;
+  height: 100vh;
+  width: 100%;
+}
+
+.gis-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+.gis-header {
+  padding: 14px 24px;
+  background: #1f2937;
+  color: white;
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #d1d5db;
+  }
+}
+
+.map-container {
+  flex: 1;
+  min-height: 0;
+}
+
+arcgis-map {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
